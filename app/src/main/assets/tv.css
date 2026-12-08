@@ -1,0 +1,68 @@
+/* TV fit layer over the verified November 11 dashboard; original palette/layout retained. */
+html{width:100%;height:100%;overflow:hidden;background:#10161d}body{position:absolute;width:1280px;height:720px;display:grid;grid-template-rows:64px minmax(0,1fr) 76px;overflow:hidden;transform-origin:0 0}header{height:64px;padding:0 38px}.brand{font-size:25px}.brand small{font-size:10px}.controls{font-size:14px}.controls>span{display:inline;font-size:12px;margin-right:6px}button{font-size:15px;padding:10px 14px;min-height:44px}button:focus{outline:3px solid #ffc16e;outline-offset:3px;background:#2a3935;color:#b8f77b}main{display:grid;grid-template-rows:190px 100px minmax(0,1fr) 16px;gap:12px;padding:12px 38px 10px;overflow:hidden}.top{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}.panel{padding:12px 18px}.eyebrow,.eyebrow span{font-size:12px;line-height:15px;letter-spacing:1px}.weatherBody{height:112px}h1{font-size:20px;margin:5px 0 0}.temp{font-size:48px;line-height:1.1}.weatherBody p{font-size:14px;margin:2px 0 5px}.heroIcon{font-size:65px;margin-right:15px}.metrics{font-size:11px;line-height:13px;padding-top:5px}.metrics b{font-size:15px;line-height:17px;margin-top:2px}.local #localTime{font-size:50px;line-height:1.1;margin-top:18px}#localDate{font-size:16px;letter-spacing:1px;margin:10px 0 16px}.localFoot{font-size:11px}.forecastPanel{margin:0;padding:12px 18px}.forecast{display:block;margin-top:14px;height:auto;overflow:hidden}.forecast .empty{font-size:17px;line-height:24px;padding:5px;text-align:center}.worldSection{display:flex;flex-direction:column;min-height:0}.sectionTitle{margin:0 0 8px;min-height:18px}.sectionTitle h2{font-size:14px}.sectionTitle h2 span{font-size:11px}.sectionTitle>span{font-size:11px}.clocks{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}.clock{padding:8px 10px;min-height:0;display:flex;flex-direction:column;justify-content:center}.clock .city{font-size:14px;line-height:17px}.clock .city>span:first-child{min-height:17px;line-height:17px}.clock .time{font-size:22px;line-height:1.1;margin:6px 0;white-space:nowrap}.clock .date{font-size:12px;line-height:14px}.sectionTitle h2 span,.sectionTitle>span{display:inline}footer{font-size:9px;line-height:13px;margin:0;gap:8px;flex-wrap:nowrap}.ticker{position:relative;margin:0;min-height:76px}.tickerLabel{padding:17px 24px;font-size:18px}.tickerLabel span{font-size:10px}.tickerTrack{animation:none;font-size:18px;padding:0 24px;white-space:normal}.tickerWindow{max-height:none}.logo{display:inline}#helpPanel{position:absolute;top:96px;right:130px;bottom:96px;left:130px;background:#182129;border:3px solid #b8f77b;padding:35px;z-index:10;font-size:22px;line-height:1.4}#helpPanel[hidden]{display:none}#helpPanel h2{font-family:Silkscreen;font-size:25px}#helpPanel button{font-size:20px}
+
+/* Explicit family: Android 9 WebView predates clamp() font shorthand. */
+.local #localTime,.clock .time{font-family:Silkscreen,monospace}
+
+/* Screensaver only: shrink to leave drift margins, dim the complete original display.
+   Slow shifts reduce stationary bright features; this is not burn-in protection. */
+body.dream{transition:left 2s linear,top 2s linear,opacity 2s linear}
+.dream .controls,.dream footer{visibility:hidden}
+.dream .ticker{background:#394b2c;color:#b6c9a5;border-top-color:#4a5a3d}
+.dream .tickerLabel{background:#34422c}
+.dream .heroIcon{filter:grayscale(1);opacity:.55}
+.forecast{display:flex}
+.forecast .empty{flex:1}
+.forecast .pd-day{flex:1;min-width:0;text-align:center;padding:3px 2px;border-right:1px solid #56606b;font-size:14px}
+.forecast .pd-day b{display:block;font-size:18px}
+header .brand{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header #dashboardName{font-family:'Space Grotesk',sans-serif;color:#eff9f6;font-size:26px}
+header #dashboardName[data-long="true"]{font-size:20px}
+header .controls{flex:0 0 auto;gap:8px;flex-wrap:nowrap}
+header .controls button{padding:8px 10px;white-space:nowrap}
+header #connection{display:none}
+
+/* One dashboard row: weather / home clock / radar / satellite. */
+.top{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.top .panel{min-width:0;min-height:0;padding:9px 12px}
+.top .eyebrow,.top .eyebrow span{font-size:10px;letter-spacing:.4px}
+.weatherBody{height:109px}.weatherBody h1{font-size:17px}.weatherBody .temp{font-size:43px}
+.weatherBody .heroIcon{font-size:43px;margin-right:3px}.metrics{font-size:9px}.metrics b{font-size:14px}
+.local #localTime{font-size:33px;margin-top:24px;white-space:nowrap}
+#localDate{font-size:13px;line-height:18px;letter-spacing:.4px;margin:12px 0}
+.liveTile{display:flex;flex-direction:column;gap:3px;text-align:left}
+.liveTile h2{font:10px/15px 'Space Grotesk',sans-serif;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;margin:0}
+.livePicture{min-height:0;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.livePicture img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.liveTile p{min-height:14px;margin:0;font-size:11px;line-height:14px;color:#c6dfd6}
+.forecast{margin-top:8px}
+.ticker{min-height:76px;margin:0}
+.tickerWindow{min-width:0;overflow:hidden;display:flex;align-items:center}
+.tickerTrack{display:block;width:100%;max-width:none;min-width:0;white-space:normal;overflow-wrap:break-word;line-height:23px;font-size:20px;padding:0 24px;animation:none}
+.tickerLabel{flex:0 0 190px;white-space:normal}
+#tickerMeta{line-height:14px;text-transform:uppercase}
+.livePicture ul{list-style:none;margin:0;padding:0;width:100%;font-size:14px}
+.livePicture li{padding:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liveTile[hidden],#feedMenu[hidden]{display:none}
+#rightTile{grid-column:4}
+#feedMenu{position:absolute;z-index:11;right:38px;top:65px;width:654px;padding:22px;background:#182129;border:3px solid #b8f77b;box-shadow:0 16px 50px #000b}
+#feedMenu h2{font-size:22px;margin:0}
+#feedMenu p{margin:8px 0 16px;color:#c6dfd6;font-size:15px}
+#feedChoices,.feedActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#feedMenu button{text-align:left;white-space:normal}
+#feedMenu button[aria-pressed=true]{border-color:#b8f77b;color:#b8f77b}
+.feedActions{margin-top:15px}
+/* Long headline strip: two identical groups create a seamless wrap. */
+.tickerTrack.is-crawl{display:flex;flex:0 0 auto;width:auto;max-width:none;padding:0;white-space:nowrap;overflow-wrap:normal;animation:pixelCrawl var(--pixel-crawl-duration) linear infinite;will-change:transform}
+.crawlGroup{display:block;flex:0 0 auto;padding:0 38px 0 0;white-space:nowrap}
+.tickerTrack.is-paused{animation-play-state:paused}
+@keyframes pixelCrawl{to{transform:translateX(-50%)}}
+#radarPages[hidden],#radarPages button[hidden],.feedActions button[hidden]{display:none}
+#feedMenu{max-height:650px}
+@media(prefers-reduced-motion:reduce){
+  .tickerTrack.is-crawl{animation:none;transform:none}
+}
+.crawlGroup{display:inline-block;white-space:pre}
+.forecastPanel .forecast{margin-top:7px}
+.forecast .pd-day{line-height:17px}
+.forecast .pd-day b{line-height:20px}

@@ -1,0 +1,34 @@
+name: TV compatibility report
+description: Tell us what worked on your TV.
+title: '[TV] '
+body:
+  - type: input
+    id: model
+    attributes:
+      label: TV or streaming device model
+      description: Model name only. Do not include a serial or network address.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OS version and Pixel World version
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Furthest step reached
+      options:
+        - Couldn't install
+        - Launched manually
+        - Preview worked
+        - Listed in TV settings
+        - Started after normal idle timeout
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Note how you selected it, how it exited, and any feed issues. Omit IPs, account info, and photos containing private data.

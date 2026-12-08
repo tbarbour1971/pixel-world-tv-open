@@ -1,0 +1,14 @@
+/build/
+/artifacts/
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+__pycache__/
+node_modules/

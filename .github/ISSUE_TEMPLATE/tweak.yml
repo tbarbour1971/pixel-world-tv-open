@@ -1,0 +1,21 @@
+name: Suggest a tweak
+description: Show us one thing you would change about Pixel World.
+title: '[Tweak] '
+body:
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change?
+      description: A palette, clock layout, remote shortcut, or another idea you want to try.
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What would that look like on a TV?
+      description: Tell us where you would use it or include a mockup without private information.
+  - type: input
+    id: terms
+    attributes:
+      label: Is this a new data source?
+      description: If so, link to the exact feed and the provider's reuse terms.

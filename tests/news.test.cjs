@@ -1,0 +1,16 @@
+'use strict';
+const a=require('node:assert/strict'),news=require('../app/src/main/assets/news.js');
+a.equal(news.plain('<p>Local measurement &amp; timing.</p>'),'Local measurement & timing.');
+a.equal(news.brief('The lab’s team reported a complete result.'),'The lab’s team reported a complete result.');
+a.equal(news.brief('The lab reported some results on'),'');
+a.equal(news.brief('The content is marked © and clearly may not be used.'),'');
+a.equal(news.brief('The laboratory verified the new technique and published its measurement results. '+ 'Unfinished follow-up '.repeat(18)),'The laboratory verified the new technique and published its measurement results.');
+a.equal(news.allowed('https://www.nist.gov/news-events/news/2026/12/example'),true);
+for(const x of ['https://nist.gov.example/news-events/news/test','https://a@www.nist.gov/news-events/news/test','http://www.nist.gov/news-events/news/test','https://www.nist.gov/events/test'])a.equal(news.allowed(x),false);
+const item=(row)=>({querySelector:k=>row[k]?{textContent:row[k]}:null,getElementsByTagNameNS:()=>[{textContent:'Public affairs'}]});
+const root=(items)=>({querySelector:k=>k==='rss > channel'?{}:null,querySelectorAll:()=>items.map(item)});
+const ok={link:'https://www.nist.gov/news-events/news/2026/12/example',title:'Lab publishes findings',description:'The lab documented a complete measurement.',pubDate:'2026-12-08T10:00:00Z'};
+const t=Date.parse('2026-12-08T11:00:00Z');
+a.equal(news.rows(root([ok,ok,{...ok,link:'https://example.com/a'}]),t).length,1);
+a.equal(news.rows(root([{...ok,pubDate:'2025-12-08T10:00:00Z'}]),t).length,0);
+console.log('PASS: complete credited briefs, trusted links, age limits, and duplicate filtering.');

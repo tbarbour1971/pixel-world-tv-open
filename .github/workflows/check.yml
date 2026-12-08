@@ -1,0 +1,18 @@
+name: Offline checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+      - run: sh tests/run.sh
+      - run: bash -n build.sh
+      - run: python3 tools/check-source.py --tracked
+      - run: |
+          python3 tools/make-art.py
+          git diff --exit-code -- app/src/main/res/
