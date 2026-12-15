@@ -6,14 +6,18 @@ function boot(saved={}){
  function node(){return {hidden:false,children:[],attrs:{},dataset:{},text:'',appendChild(n){this.children.push(n)},focus(){doc.activeElement=this},click(){this.onclick()},setAttribute(k,v){this.attrs[k]=v},set textContent(v){this.text=v;this.children=[]},get textContent(){return this.text}}}
  const el=k=>nodes[k]||=(node());
  doc={hidden:false,getElementById:el,createElement:node,addEventListener:(k,f)=>{callbacks[k]=f}};
- const window={};vm.runInNewContext(fs.readFileSync('app/src/main/assets/radar-stations.js','utf8'),{window});el('feedMenu').hidden=true;
- vm.runInNewContext(script,{window,document:doc,AbortController,localStorage:{getItem:k=>saved[k],setItem:(k,v)=>{saved[k]=v}},
+ const window={};let now=new Date(2026,11,8,23,59);
+ class FakeDate extends Date{constructor(...args){super(...(args.length?args:[now]));}}
+ vm.runInNewContext(fs.readFileSync('app/src/main/assets/usccb-2027.js','utf8'),{window});
+ vm.runInNewContext(fs.readFileSync('app/src/main/assets/daily-tiles.js','utf8'),{window});
+ vm.runInNewContext(fs.readFileSync('app/src/main/assets/radar-stations.js','utf8'),{window});el('feedMenu').hidden=true;
+ vm.runInNewContext(script,{window,Date:FakeDate,document:doc,AbortController,localStorage:{getItem:k=>saved[k],setItem:(k,v)=>{saved[k]=v}},
  URL:{createObjectURL:()=>`blob:${++count}`,revokeObjectURL:x=>revoked.push(x)},
- fetch:(path,init)=>new Promise(resolve=>requests.push({path,init,resolve})),setInterval:f=>{callbacks.tick=f}});
+ fetch:(path,init)=>new Promise(resolve=>requests.push({path,init,resolve})),setInterval:(f,t)=>{callbacks[t===15000?'daily':'tick']=f}});
  const btn=id=>el('feedChoices').children.find(b=>b.dataset.source===id);
  function choose(side,id){el(side+'Feed').click();btn(id).click()}
  function radar(side,area,id){el(side+'Feed').click();btn('local-radar').click();while(!btn(area)){assert(!el('radarNext').hidden);el('radarNext').click()}btn(area).click();btn(id).click()}
- return {el,requests,callbacks,revoked,doc,window,btn,choose,radar};
+ return {setDate:d=>{now=d},el,requests,callbacks,revoked,doc,window,btn,choose,radar};
 }
 (async()=>{
  const saved={'pixel-live-station':'KCLE','pixel-live-extra':'satellite'}, b=boot(saved);
@@ -35,7 +39,7 @@ function boot(saved={}){
  el('rightFeed').click();assert.equal(w.pixelTilesBack(),true);assert.equal(doc.activeElement,el('rightFeed'));
  el('rightFeed').click();el('swapFeeds').click();
  assert.equal(r[2].init.signal.aborted,true);r[2].resolve(image());
- assert.deepEqual(JSON.parse(saved['pixel-live-tiles']),{left:'satellite',right:'KAPX'});
+ assert.deepEqual(JSON.parse(saved['pixel-live-tiles']),{left:'satellite',right:'KAPX',lowerLeft:'saint',lowerRight:'joke',lowerExtra:'spark'});
  r[3].resolve(image());r[4].resolve({ok:false,headers:{get:()=>'timeout'}});await flush();
  assert.equal(created.length,3);created[2].onload();
  assert.equal(el('rightBody').children.length,0);assert.match(el('rightStatus').textContent,/KAPX · Provider timeout/);
@@ -56,5 +60,84 @@ function boot(saved={}){
  await flush();
  assert.match(mosaic.el('leftStatus').textContent,/U.S. mosaic · Provider HTTP 503/);
  assert.equal(mosaic.el('rightTitle').textContent,'Great Lakes satellite');
- console.log('PASS: public source picker, independent failure states, California and Michigan station routes, focus, swap, migration and Off.');
+ const bottomStore={'pixel-live-tiles':JSON.stringify({left:'off',right:'off'})}, bottom=boot(bottomStore);
+ assert.equal(bottom.requests.length,0);
+ assert.equal(bottom.window.pixelForecastEnabled(),false);
+ for(const side of ['lowerLeft','lowerRight']){assert.equal(bottom.el(side+'Tile').hidden,false);assert.equal(bottom.el(side+'Clocks').hidden,true);}
+ assert.match(bottom.el('lowerLeftBody').children[0].children[0].textContent,/Immaculate/);
+ const before=bottom.el('lowerRightBody').children[0];
+ bottom.callbacks.daily();
+ assert.equal(bottom.el('lowerRightBody').children[0],before);
+ bottom.setDate(new Date(2026,11,9,0,0));
+ bottom.callbacks.daily();
+ assert.match(bottom.el('lowerLeftBody').children[0].children[0].textContent,/Juan Diego/);
+ assert.notEqual(bottom.el('lowerRightBody').children[0].children[0].textContent,before.children[0].textContent);
+ assert.equal(bottom.requests.length,0);
+ bottom.choose('lowerRight','word');
+ assert.equal(bottom.el('lowerRightTitle').textContent,'Word of the day');
+ bottom.choose('lowerRight','history');
+ assert.match(bottom.el('lowerRightBody').children[0].children[0].textContent,/Genocide Convention/);
+ bottom.choose('lowerRight','spark');
+ bottom.choose('lowerLeft','clocks');
+ bottom.el('lowerLeftFeed').click();
+ assert.equal(bottom.el('feedMenuTitle').textContent,'Choose Feed C');
+ assert.equal(bottom.doc.activeElement,bottom.btn('clocks'));
+ bottom.window.pixelTilesKey('ArrowRight');
+ assert.equal(bottom.doc.activeElement,bottom.btn('saint'));
+ bottom.window.pixelTilesBack();
+ assert.equal(bottom.doc.activeElement,bottom.el('lowerLeftFeed'));
+ bottom.radar('lowerLeft','MI','KDTX');bottom.choose('lowerRight','aurora');
+ assert.equal(bottom.window.pixelForecastEnabled(),true);
+ assert.deepEqual(bottom.requests.map(x=>x.path),['/live/radar/KDTX','/live/extra/aurora']);
+ assert.equal(bottom.el('lowerLeftClocks').hidden,true);
+ assert.equal(bottom.el('lowerRightClocks').hidden,true);
+ assert.equal(bottom.el('lowerLeftTile').hidden,false);
+ assert.equal(bottom.el('lowerRightTile').hidden,false);
+ bottom.choose('lowerLeft','clocks');
+ assert.equal(bottom.requests[0].init.signal.aborted,true);
+ bottom.requests[0].resolve(image());await flush();
+ assert.equal(bottom.el('lowerLeftTile').hidden,true);
+ assert.equal(bottom.el('lowerLeftClocks').hidden,false);
+ assert.equal(bottom.el('lowerRightTile').hidden,false);
+ assert.equal(bottom.el('leftTitle').textContent,'Feed off');
+ assert.equal(bottom.el('rightTitle').textContent,'Feed off');
+ const reopened=boot(bottomStore);
+ assert.equal(reopened.el('lowerLeftClocks').hidden,false);
+ assert.equal(reopened.el('lowerRightTitle').textContent,'Northern lights forecast');
+ reopened.el('lowerRightFeed').click();reopened.el('swapFeeds').click();
+ assert.equal(reopened.el('lowerLeftTitle').textContent,'Northern lights forecast');
+ assert.equal(reopened.el('lowerRightClocks').hidden,false);
+ reopened.choose('lowerLeft','off');
+ assert.equal(reopened.window.pixelForecastEnabled(),false);
+ const stopped=reopened.requests.length;reopened.callbacks.tick();assert.equal(reopened.requests.length,stopped);
+ const unsafe=boot({'pixel-live-tiles':JSON.stringify({left:'clocks',lowerLeft:'https://example.test/any',lowerRight:'clocks'})});
+ assert.equal(unsafe.el('leftTitle').textContent,'U.S. radar overview');
+ assert.equal(unsafe.el('lowerLeftClocks').hidden,true);
+ assert.match(unsafe.el('lowerLeftTitle').textContent,/Catholic/);
+ assert.equal(unsafe.requests.length,2);
+ const old={'pixel-live-tiles':JSON.stringify({left:'off',right:'off',lowerLeft:'clocks',lowerRight:'saint'})};
+ const e=boot(old);
+ assert.equal(e.el('lowerLeftClocks').hidden,false);
+ assert.equal(e.el('lowerRightTitle').textContent,'Catholic saint / feast');
+ assert.equal(e.el('lowerExtraTitle').textContent,'Small thing to try');
+ assert.equal(e.requests.length,0);
+ const word=e.el('dailyInfoWord').textContent;
+ assert(word && e.el('dailyInfoDefinition').textContent);
+ e.setDate(new Date(2026,11,9));e.callbacks.daily();
+ assert.notEqual(e.el('dailyInfoWord').textContent,word);
+ e.el('lowerExtraFeed').click();
+ assert.equal(e.el('feedMenuTitle').textContent,'Choose Feed E');
+ assert.equal(e.el('swapFeeds').hidden,true);
+ e.el('swapFeeds').click();
+ assert.equal(e.el('lowerRightTitle').textContent,'Catholic saint / feast');
+ e.choose('lowerExtra','satellite');
+ assert.equal(e.requests.at(-1).path,'/live/extra/satellite');
+ assert.equal(e.window.pixelForecastEnabled(),true);
+ assert.equal(e.doc.activeElement,e.el('lowerExtraFeed'));
+ assert.equal(boot(old).el('lowerExtraTitle').textContent,'Great Lakes satellite');
+ e.choose('lowerExtra','clocks');
+ assert.equal(e.el('lowerExtraClocks').hidden,false);
+ assert.equal(e.window.pixelForecastEnabled(),false);
+ assert.equal(e.requests.at(-1).init.signal.aborted,true);
+ console.log('PASS: public source picker, independent failure states, California and Michigan station routes, focus, swap, migration, independent lower feeds and request-free clocks-only mode.');
 })().catch(e=>{console.error(e);process.exitCode=1});

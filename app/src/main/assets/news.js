@@ -48,9 +48,9 @@ if(typeof module==='object'&&module.exports){module.exports={plain:plain,brief:b
 var doc=root.document,track=doc.getElementById('tickerTrack'),meta=doc.getElementById('tickerMeta'),toggle=doc.getElementById('newsSource');
 if(!track||!meta||!toggle)return;
 var reduced=typeof root.matchMedia==='function'&&root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var enabled=true, live=[],queued=null,next=0,pending=null,requestId=0,staticIndex=0;
-try{enabled=root.localStorage.getItem('pixel-news-nist')!=='off';}catch(e){}
-function on(){return enabled&&root.pixelForecastEnabled&&root.pixelForecastEnabled();}
+var preference='auto',live=[],queued=null,next=0,pending=null,requestId=0,staticIndex=0;
+try{var saved=root.localStorage.getItem('pixel-news-nist');if(saved==='on'||saved==='off')preference=saved;}catch(e){}
+function on(){return preference==='on'||(preference==='auto'&&!!root.pixelForecastEnabled&&root.pixelForecastEnabled());}
 function setLabel(word){meta.textContent=word;}
 function message(word){track.classList.remove('news-crawl');track.textContent=word;}
 function date(ms){return new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric'});}
@@ -75,7 +75,7 @@ function paint(){
 }
 track.addEventListener('animationiteration',function(){if(queued){live=queued;queued=null;paint();}});
 function refresh(){
- toggle.textContent=enabled?'NEWS: ON':'NEWS: OFF';
+ toggle.textContent=on()?'NIST NEWS: ON':'NIST NEWS: OFF';
  if(doc.hidden||!on()){
   requestId++;if(pending){pending.abort();pending=null;}
   if(!doc.hidden){setLabel('OFF');message('News is off. For current weather warnings, use your official weather service.');live=[];queued=null;next=0;}
@@ -102,7 +102,7 @@ function refresh(){
 }
 root.pixelRefreshNews=refresh;
 toggle.onclick=function(){
- enabled=!enabled;try{root.localStorage.setItem('pixel-news-nist',enabled?'on':'off');}catch(e){}
+ preference=on()?'off':'on';try{root.localStorage.setItem('pixel-news-nist',preference);}catch(e){}
  refresh();
 };
 doc.addEventListener('visibilitychange',refresh);

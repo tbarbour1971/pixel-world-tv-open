@@ -11,6 +11,14 @@ if [[ "${PIXEL_RADAR_TEST:-0}" == 1 ]]; then
   suffix="${suffix}polish"
   label="Pixel World Dashboard Test"
 fi
+if [[ "${PIXEL_BOTTOM_TEST:-0}" == 1 ]]; then
+  suffix="${suffix}bottom"
+  label="Pixel World Bottom Feeds Test"
+fi
+if [[ "${PIXEL_DAILY_TEST:-0}" == 1 ]]; then
+  suffix="${suffix}daily"
+  label="Pixel World Daily Tiles Test"
+fi
 : "${ANDROID_SDK_ROOT:?Set ANDROID_SDK_ROOT to Android SDK}"
 : "${PIXEL_SIGNING_KEY:?Set PIXEL_SIGNING_KEY to the local keystore}"
 : "${PIXEL_KEY_PASSWORD:?Set PIXEL_KEY_PASSWORD in the build environment}"
@@ -25,8 +33,8 @@ import sys
 base, package, label, leanback, flavor = sys.argv[1:]
 out = Path(base)
 s = Path('app/src/main/AndroidManifest.xml').read_text()
-s = s.replace('com.anthonybarbour.pixelworldtv.liveplus',package).replace('0.3.1-test','0.5.0-beta.5')
-s = s.replace('android:versionCode="1"','android:versionCode="14"')
+s = s.replace('com.anthonybarbour.pixelworldtv.liveplus',package).replace('0.3.1-test','0.5.0-beta.11')
+s = s.replace('android:versionCode="1"','android:versionCode="20"')
 s = s.replace('Pixel World TV Live Plus',label).replace('Pixel World Live Plus screensaver','Pixel World TV Beta screensaver')
 s = s.replace('android.software.leanback" android:required="true"', f'android.software.leanback" android:required="{leanback}"')
 if flavor == 'fire':
@@ -47,7 +55,7 @@ find "$base/classes" -name '*.class' > "$base/classes.txt"
 "$BT/d8" --lib "$JAR" --min-api 28 --output "$base/dex" @"$base/classes.txt"
 (cd "$base/dex" && zip -q ../unsigned.apk classes.dex)
 "$BT/zipalign" -f -p 4 "$base/unsigned.apk" "$base/aligned.apk"
-apk="artifacts/Pixel-World-$slug-0.5.0-beta.5.apk"
+apk="artifacts/Pixel-World-$slug-0.5.0-beta.11.apk"
 "$BT/apksigner" sign --v2-signing-enabled true --v3-signing-enabled true --ks "$PIXEL_SIGNING_KEY" --ks-key-alias "${PIXEL_KEY_ALIAS:-pixel-world-beta}" --ks-pass env:PIXEL_KEY_PASSWORD --key-pass env:PIXEL_KEY_PASSWORD --out "$apk" "$base/aligned.apk"
 "$BT/apksigner" verify --min-sdk-version 28 --verbose --print-certs "$apk"
 "$BT/aapt2" dump badging "$apk"

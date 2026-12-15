@@ -12,7 +12,7 @@
   Forecast Location try ZIP 94103, verify both panels change, then return to
   48226. Enter 00000 and confirm the saved location and both panels are
   unchanged. Relaunch to check persistence. Test the NIST ticker and News off.
-  With both feeds off, no new image, NWS weather, or NIST news requests should
+  With the top feeds off and both bottom tiles set to clocks or off, no new image, NWS weather, or NIST news requests should
   start. Clocks should keep running.
 - Try preview. Then select the beta in the stock picker if offered. Press Home
   and wait for the normal idle timeout. Confirm the correct version starts

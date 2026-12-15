@@ -11,7 +11,7 @@ forecast grid, but not your ZIP entry or street address.
 With either weather tile enabled, providers receive regular HTTPS request
 metadata, including the TV's public IP, the selected weather image and the
 weather grid/station. The news ticker also requests NIST's same public RSS
-feed for everyone. Set News off to stop that fetch. Set both tile feeds off
+feed for everyone. Set News off to stop that fetch. Set the top feeds off and the bottom tiles to clocks or off
 to stop forecast, observation, image, and news requests from the dashboard.
 
 Weather and observation times are not guaranteed current. Use official

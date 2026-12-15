@@ -4,7 +4,7 @@ const from=(p)=>fs.readFileSync(p,'utf8');
 const stamp=Date.parse('2026-12-08T16:00:00Z');
 class Clock extends Date {static now(){return stamp;}}
 const flush=()=>new Promise(setImmediate);
-const scripts=['radar-stations','tiles','forecast','news'];
+const scripts=['radar-stations','usccb-2027','daily-tiles','tiles','forecast','news'];
 function boot(saved={}) {
  const nodes={}, calls=[], timers=[], events={};
  let doc;
@@ -65,6 +65,17 @@ function obs(place,c,when=stamp,station='KDTX') {
  assert.equal(b.calls.length,count);
  const reopen=boot(saved);reopen.window.pixelSetWeatherZip('48226');
  assert.equal(reopen.calls.length,0);
+ // Clocks-only is still the default when all images are disabled. Explicitly
+ // enabling NIST must work without radar/satellite and survive a restart.
+ assert.equal(reopen.el('newsSource').textContent,'NIST NEWS: OFF');
+ reopen.el('newsSource').click();
+ assert.deepEqual(reopen.calls.map(c=>c.path),['/live/news/nist']);
+ assert.equal(reopen.el('newsSource').textContent,'NIST NEWS: ON');
+ const again=boot(saved);
+ assert.deepEqual(again.calls.map(c=>c.path),['/live/news/nist']);
+ again.el('newsSource').click();
+ assert.equal(again.calls[0].init.signal.aborted,true);
+ assert.equal(boot(saved).calls.length,0);
  // Confirm the bundled offline index rejects this five-digit input and the
  // native dialog guards preference writes and WebView refresh with that lookup.
  const z=fs.readFileSync('app/src/main/assets/zcta-centers.bin');

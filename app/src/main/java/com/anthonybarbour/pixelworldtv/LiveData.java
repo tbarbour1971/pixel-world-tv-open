@@ -11,7 +11,7 @@ final class LiveData {
   // Identify the app honestly instead of using Android's generic Dalvik default.
   private static final String USER_AGENT="PixelWorldTV/0.5.0 (weather dashboard)";
   private static final java.util.concurrent.Semaphore FEED_SLOTS =
-      new java.util.concurrent.Semaphore(2, true);
+      new java.util.concurrent.Semaphore(4, true);
   static WebResourceResponse get(String path) {
     if (!FEED_SLOTS.tryAcquire()) return failure("busy");
     try { return fetch(path); }

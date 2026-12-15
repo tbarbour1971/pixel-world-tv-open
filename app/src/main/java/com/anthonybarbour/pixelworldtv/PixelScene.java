@@ -38,7 +38,7 @@ final class PixelScene extends WebView {
                 }
                 if(request.isForMainFrame()?(!"/index.html".equals(path)|| !(uri.getQuery()==null||"dream=1".equals(uri.getEncodedQuery()))):uri.getQuery()!=null)
                     return blocked();
-                if(!path.matches("/(?:index[.]html|(?:style|fonts|tv|customization)[.]css|(?:idle-pose|dashboard-name|offline|radar-stations|tiles|forecast|news|customization)[.]js|fonts/font-[0-4][.]ttf)"))
+                if(!path.matches("/(?:index[.]html|(?:style|fonts|tv|customization)[.]css|(?:idle-pose|dashboard-name|offline|radar-stations|usccb-2027|daily-tiles|tiles|forecast|news|customization)[.]js|fonts/font-[0-4][.]ttf)"))
                     return blocked();
                 String mime=path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".ttf")?"font/ttf":"text/html";
                 try {

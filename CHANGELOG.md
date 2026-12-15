@@ -1,4 +1,18 @@
 # Changelog
+## 0.5.0-beta.11 — public beta
+- Keeps C wide, splits D’s area into D and E, and adds an offline Word of the Day information strip.
+- Places Feed E in the header and keeps the NIST ticker unchanged.
+
+
+## 0.5.0-beta.10
+
+- Move Feed C and Feed D into the top controls next to A and B. Keep the lower panels, saved feed choices, and ticker in place.
+- Put all four feed pickers in left-to-right remote navigation order.
+
+## 0.5.0-beta.6
+
+- Split the world clocks into two independently configurable panels. Each keeps six clocks by default and can show a radar, satellite, or aurora feed.
+- Save each bottom selection on the TV and keep the news ticker in its own row.
 
 ## 0.5.0-beta.5
 - Restore the current weather tile with NWS station observations.

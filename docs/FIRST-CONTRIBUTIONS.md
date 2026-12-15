@@ -23,7 +23,7 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory app/src/main/assets
 ```
 
 Open `http://127.0.0.1:8080/` and use arrow keys, Enter and Escape like a remote.
-Turn both feeds **Off**: this lightweight browser preview uses the actual
+Turn the top feeds **Off** and leave the bottom tiles on **World clocks**: this lightweight browser preview uses the actual
 layout and clock code but intentionally doesn't fetch TV feeds. The browser
 can't open system TV settings or verify automatic idle behavior.
 Run `sh tests/run.sh` before submitting.

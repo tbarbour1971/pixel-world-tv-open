@@ -7,23 +7,30 @@ views and the forecast for your ZIP area from across the room. Move tiles, chang
 the remote. If your TV supports third-party screen savers, the idle view uses
 the same layout.
 
-**0.5.0-beta.5 · Source-only beta.** Build it locally; there are no public
-APK downloads yet. The beta uses separate app IDs.
+**Pixel World TV Beta 11 (0.5.0-beta.11).** The code is MIT licensed. The
+signed beta installers use separate test app IDs.
 
 ## Try the beta
-1. Build the variant for your TV below. If you install it for testing, keep
-   the existing working app and screen saver selected until you are ready to test.
-2. Open **Pixel World TV Beta**. Try **Layout** to swap and recolor tiles,
-   then **Feed A** or **Feed B** to pick a radar station, satellite, or aurora.
-3. Open **Idle TV → Preview** to see the layout without changing settings.
-   For real idle mode, choose Pixel World in TV settings if it's offered and
-   wait for the normal idle timeout. Preview alone doesn't activate it.
+
+1. Get the [Beta 11 release](https://github.com/tbarbour1971/pixel-world-tv-open/releases/tag/v0.5.0-beta.11).
+   Choose **Android TV** for a compatible Hisense or Google TV, or **Fire TV** for
+   compatible Android-based Fire OS. Compare the downloaded APK with `SHA256SUMS.txt`.
+2. Install using your TV's sideload method, then open **Pixel World Daily Tiles Test**.
+   If a matching Daily Tiles beta is already installed, select **Update** if
+   offered. Don't uninstall a working app or change your idle settings to try it.
+3. Try **Feed A–E** with the remote. C keeps half the bottom row; D and E share the
+   rest. **Word of the Day** sits above those tiles and the NIST news ticker remains
+   at the bottom. The lower feeds can show clocks, offline daily cards, or weather
+   imagery.
+4. Use **Idle TV → Preview** to try the layout. To verify automatic idle, select
+   Pixel World in system settings if offered, then wait for the normal timeout.
+   Preview alone does not activate it.
 
 | Platform | What we know |
 | --- | --- |
-| Android/Google TV, Android 9 and up | On one Hisense, the beta.3 Radar Test displayed both the U.S. mosaic and Detroit radar. A prior private build also ran as the screen saver. Signed public APK and broader models are not yet tested. |
-| Fire OS 7 and up, Android-based only | A prior private build started after the normal idle timeout on one Fire OS 7.7.1.3 setup after manual configuration. That TV didn't list it in its stock picker. Treat idle support as experimental. |
-| Roku, Vega OS, and other TV platforms | No build. Pixel World can't control any arbitrary HDMI input or force a TV to stay awake in screen-saver mode. |
+| Android/Google TV, Android 9 and up | Beta 11's layout, radar, forecast and ticker were observed on one physical TV. Earlier builds ran in idle mode on one Hisense. Broad Beta 11 idle and remote testing is pending. |
+| Fire OS 7 and up, Android-based only | The signed Fire APK passed package checks. A previous build ran in idle mode on one Fire OS 7.7.1.3 TV after manual configuration; availability in the stock picker varies. Treat idle support as experimental. |
+| Roku, Vega OS, and other TV platforms | No build. Pixel World cannot control arbitrary HDMI inputs or force a TV to stay awake. |
 
 ## Build from source
 
@@ -35,8 +42,8 @@ Android signing key; do not use or commit a real release key for a test.
 
 ```sh
 sh tests/run.sh
-bash build.sh hisense  # Android/Google TV
-bash build.sh fire     # compatible Android-based Fire OS
+PIXEL_DAILY_TEST=1 bash build.sh hisense  # Android/Google TV
+PIXEL_DAILY_TEST=1 bash build.sh fire     # compatible Android-based Fire OS
 ```
 
 Locally signed builds only update an APK signed with the same certificate.
@@ -61,16 +68,14 @@ the saved location stays unchanged. Pixel World estimates the area center
 on the TV, without GPS. Current observations and daytime forecast use NWS
 data for that area. The bottom ticker shows NIST's dated science and
 technology news briefs, not TLDR articles. Turn **News** off in Setup to
-hide it. Set **Feed A** and **Feed B** to **Off** for clocks-only mode, which
-stops the dashboard’s image, weather, and news requests.
+hide it. For network-free clocks-only mode, set **Feed A** and **Feed B** to
+**Off**, and set **Feed C**, **Feed D**, and **Feed E** to **World clocks** or
+**Off**. The [offline daily cards](docs/daily-tiles.md) explain the calendar
+coverage and rotation limits.
 
 [Privacy](PRIVACY.md) · [Sources and credits](docs/SOURCES.md).
 
-Weather images and observations may be delayed. Check official alerts for
-warnings. One physical TV displayed the beta.5 dashboard with Detroit current
-conditions, forecast, U.S. radar, Great Lakes satellite, and the NIST ticker.
-Changing the ZIP was tested off-device; beta.5 idle launch and broader TV
-compatibility are still unverified.
+Weather images and observations may be delayed. Check official alerts for warnings.
 
 ## License
 

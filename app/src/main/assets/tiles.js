@@ -11,8 +11,11 @@ var options=[
  ['aurora','Northern lights forecast','NOAA SWPC · OVATION',30],
  ['satellite','Great Lakes satellite','NOAA GOES-East',30],
  ['off','Off']
-], source=Object.create(null), order=['left','right'], active=null, buttons=[], screen='main', page=0, area=null, pageSize=10;
-var byArea=Object.create(null);
+], source=Object.create(null), order=['left','right','lowerLeft','lowerRight','lowerExtra'], active=null, buttons=[], screen='main', page=0, area=null, pageSize=10;
+var byArea=Object.create(null), labels={left:'Feed A',right:'Feed B',lowerLeft:'Feed C',lowerRight:'Feed D',lowerExtra:'Feed E'};
+function lower(k){return k==='lowerLeft'||k==='lowerRight'||k==='lowerExtra';}
+var daily=window.pixelDailyTiles;
+function imageFeed(id){return id!=='off'&&id!=='clocks'&&!daily.isDaily(id);}
 (window.pixelRadarStations||[]).forEach(function(row){
  var a=row[0],id=row[1];
  if(!byArea[a])byArea[a]=[];
@@ -21,17 +24,21 @@ var byArea=Object.create(null);
 });
 function station(id){return /^[KPRT][A-Z]{3}$/.test(id||'');}
 options.forEach(function(o){source[o[0]]={name:o[1],credit:o[2],maxAge:o[3]*60000,path:station(o[0])||o[0]==='CONUS'?'/live/radar/'+o[0]:'/live/extra/'+o[0]};});
+Object.keys(daily.names).forEach(function(id){source[id]={name:daily.names[id]};});
 var storageKey='pixel-live-tiles';
 function read(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function valid(id){return typeof id==='string'&&Object.prototype.hasOwnProperty.call(source,id);}
+function valid(id,k){return typeof id==='string'&&(id==='clocks'?lower(k):Object.prototype.hasOwnProperty.call(source,id)&&(!daily.isDaily(id)||lower(k)));}
 var left=read('pixel-live-station'),right=read('pixel-live-extra'),saved=null;
 try{saved=JSON.parse(read(storageKey));}catch(e){}
 var choices={
  left:saved&&valid(saved.left)?saved.left:(valid(left)&&station(left)?left:'CONUS'),
- right:saved&&valid(saved.right)?saved.right:(valid(right)&&!station(right)?right:'satellite')
+ right:saved&&valid(saved.right)?saved.right:(valid(right)&&!station(right)?right:'satellite'),
+ lowerLeft:saved&&valid(saved.lowerLeft,'lowerLeft')?saved.lowerLeft:'saint',
+ lowerRight:saved&&valid(saved.lowerRight,'lowerRight')?saved.lowerRight:'joke',
+ lowerExtra:saved&&valid(saved.lowerExtra,'lowerExtra')?saved.lowerExtra:'spark'
 };
 var slots={};
-window.pixelForecastEnabled=function(){return choices.left!=='off'||choices.right!=='off';};
+window.pixelForecastEnabled=function(){return order.some(function(k){return imageFeed(choices[k]);});};
 order.forEach(function(k){slots[k]={tile:el(k+'Tile'),body:el(k+'Body'),title:el(k+'Title'),status:el(k+'Status'),generation:0,url:null,last:'',pending:null};});
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(choices));}catch(e){}}
 function cancel(s){s.generation++;if(s.pending){s.pending.abort();s.pending=null;}}
@@ -42,9 +49,27 @@ function clear(s){
 function current(s,g){return s.generation===g&&!s.tile.hidden&&!document.hidden;}
 function replace(s,node,detail,url){clear(s);s.body.appendChild(node);s.last=detail;s.url=url||null;s.status.textContent=detail;}
 function format(a){return new Date(a).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function refreshDaily(k){
+ var id=choices[k],s=slots[k];
+ if(!daily.isDaily(id)||document.hidden)return;
+ var now=new Date(),day=daily.dateKey(now);
+ if(s.last===day)return;
+ var item=daily.get(id,now),paper=document.createElement('div');
+ paper.className='dailyCard';
+ var heading=document.createElement('div');
+ heading.className='dailyHeading';
+ heading.textContent=item.title;
+ paper.appendChild(heading);
+ var copy=document.createElement('div');
+ copy.className='dailyCopy';
+ copy.textContent=item.body;
+ paper.appendChild(copy);
+ replace(s,paper,day);
+ s.status.textContent=item.meta;
+}
 function refresh(k){
  var s=slots[k],id=choices[k],f=source[id];
- if(id==='off'||document.hidden)return;
+ if(!imageFeed(id)||document.hidden)return;
  cancel(s);
  var g=s.generation, init={cache:'no-store'};
  if(typeof AbortController!=='undefined'){s.pending=new AbortController();init.signal=s.pending.signal;}
@@ -78,10 +103,11 @@ function refresh(k){
 function render(k){
  var s=slots[k],id=choices[k];
  cancel(s);clear(s);
- s.tile.hidden=false;s.title.textContent=id==='off'?'Feed off':source[id].name;
+ s.tile.hidden=id==='clocks';s.title.textContent=id==='off'?'Feed off':id==='clocks'?'':source[id].name;
+ if(lower(k))el(k+'Clocks').hidden=id!=='clocks';
  if(id==='off'){s.status.textContent='Choose a source when you want one.';}
- el(k+'Feed').setAttribute('aria-label',(k==='left'?'Feed A: ':'Feed B: ')+source[id].name);
- refresh(k);
+ el(k+'Feed').setAttribute('aria-label',labels[k]+': '+(id==='clocks'?'World clocks':source[id].name));
+ if(daily.isDaily(id))refreshDaily(k);else refresh(k);
 }
 function close(){
  if(!active)return false;
@@ -95,7 +121,7 @@ function open(k){
  showMenu('main',0);
 }
 function selectFeed(id){
- if(!active||!valid(id))return;
+ if(!active||!valid(id,active))return;
  var k=active;
  if(choices[k]!==id){choices[k]=id;persist();render(k);if(window.pixelRefreshForecast)window.pixelRefreshForecast();if(window.pixelRefreshNews)window.pixelRefreshNews();}
  close();
@@ -112,13 +138,18 @@ function showMenu(mode,number){
  screen=mode;page=number;
  el('feedChoices').textContent='';buttons=[];
  var list=listing(), maxPage=Math.max(0,Math.ceil(list.length/pageSize)-1);
- var title=active==='left'?'Choose Feed A':'Choose Feed B';
+ var title='Choose '+labels[active];
  el('radarPages').hidden=mode==='main';
  el('radarPrev').hidden=page===0;
  el('radarNext').hidden=page>=maxPage;
- el('swapFeeds').hidden=mode!=='main';
+ el('swapFeeds').hidden=mode!=='main'||active==='lowerExtra';
+ el('swapFeeds').textContent=lower(active)?'SWAP FEED C ↔ D':'SWAP FEED A ↔ B';
  el('closeFeeds').textContent=mode==='main'?'CLOSE':'BACK';
  if(mode==='main'){
+  if(lower(active)){
+   addButton('World clocks','clocks',function(){selectFeed('clocks');});
+   Object.keys(daily.names).forEach(function(id){addButton(daily.names[id],id,function(){selectFeed(id);});});
+  }
   addButton('Local radar · choose state','local-radar',function(){showMenu('states',0);});
   options.filter(function(o){return !station(o[0]);}).forEach(function(o){addButton(o[1],o[0],function(){selectFeed(o[0]);});});
  }else{
@@ -141,15 +172,16 @@ function back(){
  return true;
 }
 el('swapFeeds').onclick=function(){
- if(!active)return;
- if(choices.left!==choices.right){var temp=choices.left;choices.left=choices.right;choices.right=temp;persist();order.forEach(render);}
+ if(!active||active==='lowerExtra')return;
+ var a=lower(active)?'lowerLeft':'left',b=lower(active)?'lowerRight':'right';
+ if(choices[a]!==choices[b]){var temp=choices[a];choices[a]=choices[b];choices[b]=temp;persist();render(a);render(b);}
  close();
 };
 el('closeFeeds').onclick=back;
 window.pixelTilesBack=back;
 window.pixelTilesKey=function(key){
  if(!active)return false;
- var controls=buttons.concat((screen==='main'?[el('swapFeeds')]:[el('radarPrev'),el('radarNext')].filter(function(b){return !b.hidden;})),[el('closeFeeds')]);
+ var controls=buttons.concat((screen==='main'?(el('swapFeeds').hidden?[]:[el('swapFeeds')]):[el('radarPrev'),el('radarNext')].filter(function(b){return !b.hidden;})),[el('closeFeeds')]);
  var i=Math.max(0,controls.indexOf(document.activeElement));
  if(key==='Enter'){controls[i].click();return true;}
  if(/^Arrow/.test(key)){
@@ -161,8 +193,19 @@ window.pixelTilesKey=function(key){
  return true;
 };
 order.forEach(function(k){el(k+'Feed').onclick=function(){open(k);};render(k);});
+var infoDay='';
+function refreshInfo(){
+ if(document.hidden)return;
+ var now=new Date(),day=daily.dateKey(now);
+ if(day===infoDay)return;
+ var word=daily.get('word',now);
+ el('dailyInfoWord').textContent=word.title;el('dailyInfoDefinition').textContent=word.body;infoDay=day;
+}
+refreshInfo();
 document.addEventListener('visibilitychange',function(){
- order.forEach(function(k){if(document.hidden)cancel(slots[k]);else refresh(k);});
+ refreshInfo();
+ order.forEach(function(k){if(document.hidden)cancel(slots[k]);else {refresh(k);refreshDaily(k);}});
 });
 setInterval(function(){order.forEach(refresh);},300000);
+setInterval(function(){order.forEach(refreshDaily);refreshInfo();},15000);
 })();

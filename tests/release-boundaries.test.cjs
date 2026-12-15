@@ -10,6 +10,20 @@ assert.match(manifest,/allowBackup="false"/);
 assert.match(manifest,/android.permission.BIND_DREAM_SERVICE/);
 assert.match(s,/getEncodedAuthority/);
 assert.match(s,/request\.isForMainFrame\(\)\|\|uri\.getQuery\(\)!=null/);
+// Compare every shipped script/style referenced by the launcher against the
+// exact Java route regex, rather than testing only the static browser preview.
+const assets='app/src/main/assets/';
+const route=s.match(/if\(!path\.matches\("([^"]+)"\)\)\s*return blocked\(\);/);
+assert.ok(route,'native asset allowlist');
+const allowed=new RegExp('^(?:'+route[1]+')$');
+const html=fs.readFileSync(assets+'index.html','utf8');
+const refs=[...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)].map(x=>x[1]);
+assert.ok(refs.includes('daily-tiles.js')&&refs.includes('usccb-2027.js'));
+for(const file of refs){
+ assert.ok(fs.existsSync(assets+file),'missing asset: '+file);
+ assert.ok(allowed.test('/'+file),'TV WebView blocks /'+file);
+}
+assert.equal(allowed.test('/other.js'),false);
 assert.match(s,/setBlockNetworkLoads\(true\)/);
 assert.doesNotMatch(s,/addJavascriptInterface/);
 assert.match(s,/X-Content-Type-Options/);
@@ -22,7 +36,7 @@ assert.match(d,/setInstanceFollowRedirects\(false\)/);
 assert.match(d,/13000,13000,"Latest frame",reason/);
 assert.match(d,/9500,9500,"Previous frame",reason/);
 assert.doesNotMatch(d,/latitude=42[.]54&longitude=-83[.]35/);
-assert.match(d,/Semaphore\(2, true\)/);
+assert.match(d,/Semaphore\(4, true\)/);
 assert.match(d,/tryAcquire\(\)/);
 assert.match(d,/inJustDecodeBounds=true/);
 assert.match(d,/outWidth\*bounds.outHeight>8000000/);

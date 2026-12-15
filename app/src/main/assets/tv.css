@@ -66,3 +66,32 @@ header #connection{display:none}
 .forecastPanel .forecast{margin-top:7px}
 .forecast .pd-day{line-height:17px}
 .forecast .pd-day b{line-height:20px}
+
+/* Independently configurable six-clock / feed tiles. */
+.lowerRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0}
+.lowerSlot{display:flex;flex-direction:column;min-width:0;min-height:0}
+.lowerSlot .sectionTitle{min-height:18px;padding:0 7px 0 0;margin-bottom:6px}
+.lowerSlot .clocks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lowerSlot .clocks[hidden]{display:none}
+.lowerSlot .lowerLive{flex:1;min-width:0;min-height:0;padding:8px 12px}
+.lowerSlot .lowerLive h2{font-size:12px}
+.lowerSlot .clock{padding:5px 10px}
+
+.dailyCard{width:100%;max-height:100%;min-width:0;display:flex;flex-direction:column;gap:5px;padding:1px 0;color:#f6f2e8;text-align:left}
+.dailyHeading{font:bold 20px/1.13 'Space Grotesk',sans-serif;overflow-wrap:break-word}
+.dailyCopy{font:15px/1.19 'Space Grotesk',sans-serif;overflow-wrap:break-word}
+
+/* Preserve C's half; divide the former right half into feeds D and E. */
+.lowerRow{grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr))}
+.dailyInfo{flex:0 0 27px;display:flex;align-items:center;gap:12px;min-width:0;padding:0 12px;margin-bottom:6px;background:#17283d;border-left:2px solid #7de4ea;overflow:hidden;white-space:nowrap}
+.dailyInfoLabel{font:11px Silkscreen,monospace;color:#9cdee3}
+#dailyInfoWord{font-size:15px;color:#f6f2e8}
+#dailyInfoDefinition{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:#c6dfd6}
+.lowerSlot .clock .city>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lowerSlot:nth-child(n+2) .clock{padding:4px}
+.lowerSlot:nth-child(n+2) .clock .city,.lowerSlot:nth-child(n+2) .clock .date{font-size:10px}
+.lowerSlot:nth-child(n+2) .clock .time{font-size:13px;margin:4px 0}
+.lowerSlot:nth-child(n+2) .dailyHeading{font-size:17px}
+.lowerSlot:nth-child(n+2) .dailyCopy{font-size:14px}
+header .controls{gap:6px}
+header .controls button{padding-left:8px;padding-right:8px}
